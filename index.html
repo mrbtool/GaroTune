@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GaroTune – Garo Music Hub</title>
+    
+    <!-- PWA Meta Tags & Icons -->
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GaroTune">
+    <link rel="apple-touch-icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEhJO9BzyxEd73mKjaIN94YQzxrpx10qa4VLfZIFxEGr_KIL3BmBCjdeakcKQPYcJFkrKgHXWRWIEozaTnTYaAeTMQaHIPHWdmQCGM2sPazWZHB77wwInww1Ygms1tELMMVqkzIURrNlaLQmXVl6kvYxhGpTDRGHEzCNE4H0X-faxn-2qJNvVM83rlU9ihkP">
+    <link rel="icon" type="image/png" href="https://blogger.googleusercontent.com/img/a/AVvXsEhJO9BzyxEd73mKjaIN94YQzxrpx10qa4VLfZIFxEGr_KIL3BmBCjdeakcKQPYcJFkrKgHXWRWIEozaTnTYaAeTMQaHIPHWdmQCGM2sPazWZHB77wwInww1Ygms1tELMMVqkzIURrNlaLQmXVl6kvYxhGpTDRGHEzCNE4H0X-faxn-2qJNvVM83rlU9ihkP">
+    <link rel="manifest" href="https://raw.githubusercontent.com/mrbtool/Garo-Tune/refs/heads/main/manifest.json">
+
+    <style>
+        /* Default / Netflix Red Theme Variables */
+        :root {
+            --bg-base: #000000;
+            --bg-surface: #121212;
+            --bg-card: #1e1e1e;
+            --bg-highlight: #2a2a2a;
+            --accent: #e50914; 
+            --text-primary: #ffffff;
+            --text-secondary: #a7a7a7;
+            --nav-height: 65px;
+            --player-height: 60px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+        }
+
+        /* Spotify Green Theme */
+        body[data-theme="spotify"] {
+            --bg-base: #000000; --bg-surface: #121212; --bg-card: #181818;
+            --bg-highlight: #282828; --accent: #1db954;
+            --radius-sm: 4px; --radius-md: 6px; --radius-lg: 32px;
+        }
+
+        /* Neon Green Theme */
+        body[data-theme="green"] {
+            --bg-base: #050f05; --bg-surface: #0a170a; --bg-card: #122112;
+            --bg-highlight: #1a2e1a; --accent: #00e676;
+            --radius-sm: 10px; --radius-md: 16px; --radius-lg: 20px;
+        }
+
+        /* Deep Blue Theme */
+        body[data-theme="blue"] {
+            --bg-base: #02040a; --bg-surface: #0b1221; --bg-card: #131f38;
+            --bg-highlight: #1e2f54; --accent: #007bff;
+            --radius-sm: 8px; --radius-md: 12px; --radius-lg: 24px;
+        }
+
+        /* Cyberpunk Theme (Downloadable) */
+        body[data-theme="cyberpunk"] {
+            --bg-base: #0a0a12; --bg-surface: #12121c; --bg-card: #1c1c2b;
+            --bg-highlight: #2a2a40; --accent: #00e5ff;
+            --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px;
+        }
+
+        /* Sunset Theme (Downloadable) */
+        body[data-theme="sunset"] {
+            --bg-base: #140400; --bg-surface: #2b0800; --bg-card: #450c00;
+            --bg-highlight: #631200; --accent: #ff3d00;
+            --radius-sm: 12px; --radius-md: 16px; --radius-lg: 30px;
+        }
+
+        /* Midnight Purple Theme (Downloadable) */
+        body[data-theme="purple"] {
+            --bg-base: #090014; --bg-surface: #14002e; --bg-card: #1f0047;
+            --bg-highlight: #310070; --accent: #d500f9;
+            --radius-sm: 8px; --radius-md: 12px; --radius-lg: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            padding-bottom: calc(var(--nav-height) + var(--player-height) + 20px);
+            transition: background-color 0.4s ease;
+        }
+
+        h1, h2, h3, h4 { font-weight: 700; }
+        p, span { font-weight: 400; }
+
+        svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .icon-fill { fill: currentColor; stroke: none; }
+
+        /* --- Header --- */
+        header {
+            position: sticky; top: 0; 
+            background-color: var(--bg-surface);
+            background-color: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 100; padding: max(15px, env(safe-area-inset-top)) 20px 10px; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; max-width: 800px; margin: 0 auto 15px auto; }
+        .logo { font-size: 22px; display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        .logo span { color: var(--accent); transition: color 0.4s; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+
+        .search-wrapper { display: flex; align-items: center; background-color: transparent; border-radius: var(--radius-lg); padding: 4px; transition: 0.3s; }
+        .search-wrapper.open { background-color: var(--bg-highlight); }
+        #search-input { width: 0; opacity: 0; border: none; background: transparent; color: white; outline: none; transition: 0.3s; padding: 0; font-size: 14px; }
+        #search-input::placeholder { color: var(--text-secondary); }
+        .search-wrapper.open #search-input { width: 140px; opacity: 1; padding: 5px 10px; }
+
+        .icon-btn { background: transparent; border: none; color: var(--text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .icon-btn:hover { color: var(--accent); }
+        .icon-btn:active { transform: scale(0.9); }
+
+        /* Install Button styles */
+        .install-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: var(--radius-lg);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .install-btn:active { transform: scale(0.95); }
+
+        /* --- Tabs --- */
+        .tabs-container { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; max-width: 800px; margin: 0 auto; }
+        .tabs-container::-webkit-scrollbar { display: none; }
+        .tab-btn { background: var(--bg-card); color: var(--text-primary); border: none; padding: 8px 20px; border-radius: var(--radius-lg); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.3s; }
+        .tab-btn.active { background: var(--accent); color: #fff; }
+
+        /* --- Main List --- */
+        main { padding: 15px 20px; max-width: 800px; margin: 0 auto; }
+        .loader { text-align: center; font-size: 14px; color: var(--text-secondary); margin-top: 40px; display: none; }
+        .song-list { display: flex; flex-direction: column; gap: 10px; }
+        .song-item { display: flex; align-items: center; padding: 10px 12px; background: var(--bg-surface); border-radius: var(--radius-sm); cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .song-item:active { transform: scale(0.98); background: var(--bg-highlight); }
+        .song-item.playing { border-color: rgba(255,255,255,0.05); background: var(--bg-highlight); }
+        .song-item.playing .song-title { color: var(--accent); }
+        .song-img { width: 52px; height: 52px; border-radius: var(--radius-sm); object-fit: cover; margin-right: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .song-info { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+        .song-title { font-size: 15px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+        .song-artist { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; padding-right: 10px; }
+        
+        .badge { background: rgba(255, 255, 255, 0.1); color: var(--accent); padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: bold; border: 1px solid var(--accent); opacity: 0.8; }
+
+        /* ARTIST LIST UPDATE BEGIN */
+        .artist-list { display: none; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 20px; text-align: center; padding-top: 10px; }
+        
+        .artist-section-title {
+            grid-column: 1 / -1; text-align: left; font-size: 16px; font-weight: 700;
+            color: var(--accent); margin-top: 10px; padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1); text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .artist-card { cursor: pointer; transition: 0.2s; }
+        .artist-card:active { transform: scale(0.95); }
+        .artist-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); border: 2px solid transparent; transition: 0.3s; background-color: var(--bg-highlight); }
+        .artist-card:hover .artist-img { border-color: var(--accent); }
+        .artist-name { font-size: 14px; font-weight: 600; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* ARTIST LIST UPDATE END */
+
+        /* --- Affiliate Product Overlay (Top Left) --- */
+        .affiliate-overlay {
+            position: fixed;
+            top: calc(115px + env(safe-area-inset-top)); 
+            left: 15px;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px 8px 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+            z-index: 850;
+            cursor: pointer;
+            transform: translateX(-150%);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-width: 240px;
+        }
+        .affiliate-overlay.show { transform: translateX(0); opacity: 1; }
+        .affiliate-overlay:active { transform: scale(0.95); }
+        
+        .close-affiliate {
+            position: absolute; top: -8px; right: -8px; 
+            background: var(--bg-card); border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text-secondary); border-radius: 50%; width: 22px; height: 22px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10; transition: 0.2s;
+        }
+        .close-affiliate:hover { color: var(--accent); border-color: var(--accent); }
+        
+        .affiliate-img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .affiliate-info { display: flex; flex-direction: column; overflow: hidden; }
+        .affiliate-badge { font-size: 9px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--accent); padding: 2px 6px; border-radius: 10px; align-self: flex-start; margin-bottom: 3px; font-weight: bold; letter-spacing: 0.5px; }
+        .affiliate-title { font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; line-height: 1.2; }
+
+        /* --- Mini Player --- */
+        .mini-player-wrapper { 
+            position: fixed; bottom: calc(var(--nav-height) + 15px); left: 15px; right: 15px; 
+            max-width: 770px; margin: 0 auto; z-index: 900; 
+            transform: translateY(150%); 
+            opacity: 0; pointer-events: none;
+            transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); 
+        }
+        .mini-player-wrapper.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+        .mini-player { background: rgba(35, 35, 35, 0.95); backdrop-filter: blur(15px); height: var(--player-height); border-radius: var(--radius-md); display: flex; align-items: center; padding: 0 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); cursor: pointer; border: 1px solid rgba(255,255,255,0.08); }
+        .mp-img { width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover; margin-right: 12px; }
+        .mp-info { flex: 1; overflow: hidden; pointer-events: none; padding-right: 10px; }
+        .mp-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mp-artist { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mp-controls { display: flex; align-items: center; gap: 15px; padding-right: 5px; }
+
+        /* --- Full Player --- */
+        .full-player { 
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
+            background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-base) 100%); 
+            z-index: 1000; display: flex; flex-direction: column; 
+            padding: max(25px, env(safe-area-inset-top)) max(25px, env(safe-area-inset-right)) max(35px, env(safe-area-inset-bottom)) max(25px, env(safe-area-inset-left)); 
+            transform: translateY(100%); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); 
+        }
+        .full-player.open { transform: translateY(0); }
+        .fp-inner { max-width: 450px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; height: 100%; }
+        
+        .fp-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 30px 0; }
+        .fp-header span { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); }
+        
+        .fp-art-container { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; width: 100%; }
+        #youtube-player-container { position: absolute; width: 10px; height: 10px; opacity: 0; pointer-events: none; }
+        
+        .cd-wrapper { 
+            width: clamp(260px, 75vw, 320px); height: clamp(260px, 75vw, 320px); 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            box-shadow: 0 15px 45px rgba(0,0,0,0.8), 0 0 0 10px rgba(255,255,255,0.03); 
+            background: #111; position: relative; 
+            animation: spin 15s linear infinite; animation-play-state: paused; 
+        }
+        .cd-wrapper.playing { animation-play-state: running; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .cd-disc { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+        .cd-disc img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+        .cd-hole { position: absolute; width: 50px; height: 50px; background: var(--bg-base); border-radius: 50%; border: 4px solid #1a1a1a; box-shadow: inset 0 2px 5px rgba(0,0,0,0.8); }
+        
+        .fp-info { margin-top: 30px; display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; padding: 0 15px; }
+        .fp-title { font-size: 24px; font-weight: 700; margin-bottom: 6px; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-primary); }
+        .fp-artist { font-size: 16px; color: var(--text-secondary); width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .fp-progress-container { margin-top: 35px; width: 100%; padding: 0 10px; }
+        .progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.15); border-radius: 6px; position: relative; cursor: pointer; display: flex; align-items: center; }
+        .progress-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--accent); border-radius: 6px; width: 0%; box-shadow: 0 0 10px var(--accent); }
+        .progress-fill::after { content: ''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; opacity: 0; transition: 0.2s; }
+        .progress-bar:hover .progress-fill::after { opacity: 1; }
+        .fp-time { display: flex; justify-content: space-between; font-size: 12px; margin-top: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        
+        .fp-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; margin-bottom: 10px; width: 100%; padding: 0 5px; }
+        .fp-btn { background: transparent; border: none; color: rgba(255,255,255,0.6); cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; position: relative; }
+        .fp-btn:hover { color: var(--text-primary); }
+        .fp-btn:active { transform: scale(0.9); }
+        
+        .fp-btn.active { color: var(--accent); }
+        .fp-btn.active::after { content: '•'; position: absolute; bottom: -12px; font-size: 14px; color: var(--accent); }
+
+        .fp-btn.main-play { 
+            width: 72px; height: 72px; background: var(--accent); border-radius: 50%; 
+            color: #fff; box-shadow: 0 8px 25px rgba(0,0,0,0.4); 
+        }
+        .fp-btn.main-play:hover { transform: scale(1.05); }
+        .fp-btn.main-play:active { transform: scale(0.95); }
+        body[data-theme="default"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(229, 9, 20, 0.4); }
+        body[data-theme="spotify"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(29, 185, 84, 0.4); }
+        body[data-theme="green"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(0, 230, 118, 0.4); }
+        body[data-theme="blue"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4); }
+        body[data-theme="cyberpunk"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(0, 229, 255, 0.4); }
+        body[data-theme="sunset"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(255, 61, 0, 0.4); }
+        body[data-theme="purple"] .fp-btn.main-play { box-shadow: 0 8px 25px rgba(213, 0, 249, 0.4); }
+
+        /* --- Settings & Sub-Screens --- */
+        .settings-screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-base); z-index: 2000; transform: translateX(100%); transition: 0.3s; display: flex; flex-direction: column; }
+        .settings-screen.open { transform: translateX(0); }
+        .settings-header { display: flex; align-items: center; padding: max(15px, env(safe-area-inset-top)) 20px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); background: var(--bg-surface); }
+        .settings-header h2 { margin-left: 15px; font-size: 20px; }
+        .settings-content { padding: 20px; overflow-y: auto; flex: 1; max-width: 800px; margin: 0 auto; width: 100%; }
+        
+        .setting-group { margin-bottom: 25px; }
+        .setting-group label { display: block; font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
+        .setting-group select { width: 100%; padding: 12px; border-radius: var(--radius-sm); background: var(--bg-card); color: #fff; border: 1px solid rgba(255,255,255,0.05); outline: none; }
+        
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; }
+        .toggle-group label.toggle-label { margin-bottom: 0; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-highlight); transition: .4s; border: 1px solid rgba(255,255,255,0.1); }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; }
+        input:checked + .slider { background-color: var(--accent); border-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .slider.round { border-radius: 24px; }
+        .slider.round:before { border-radius: 50%; }
+
+        .settings-action-btn { width: 100%; padding: 14px; border-radius: var(--radius-sm); background: var(--bg-card); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .settings-action-btn svg { stroke: currentColor; }
+        .settings-action-btn:hover { background: var(--bg-highlight); color: var(--accent); }
+
+        .dev-signature { text-align: center; margin: 40px 0 20px; user-select: none; }
+        .dev-signature span { display: block; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .dev-signature strong { font-size: 18px; color: var(--text-primary); letter-spacing: 3px; font-weight: 800; text-shadow: 0 0 12px var(--accent); }
+
+        /* --- Custom Dialog Modal with Progress & Copy --- */
+        .dialog-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            z-index: 4000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: 0.3s; padding: 20px;
+        }
+        .dialog-overlay.show { opacity: 1; visibility: visible; }
+        .dialog-card {
+            background: var(--bg-card); width: 100%; max-width: 400px;
+            border-radius: var(--radius-md); padding: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.08);
+            transform: scale(0.9); transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .dialog-overlay.show .dialog-card { transform: scale(1); }
+        .dialog-card h3 { font-size: 18px; margin-bottom: 10px; color: var(--text-primary); }
+        .dialog-card p { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; word-wrap: break-word; }
+        
+        .dialog-input-wrapper { position: relative; width: 100%; display: none; margin-bottom: 20px; }
+        .dialog-input {
+            width: 100%; padding: 12px; padding-right: 45px; border-radius: var(--radius-sm);
+            background: var(--bg-base); color: var(--text-primary);
+            border: 1px solid rgba(255,255,255,0.1); outline: none; 
+            font-family: monospace; font-size: 16px; font-weight: bold; text-align: center; resize: vertical; min-height: 50px; letter-spacing: 2px;
+        }
+        .dialog-input:focus { border-color: var(--accent); }
+        
+        .dialog-copy-btn {
+            position: absolute; right: 8px; top: 8px; background: var(--bg-card); 
+            border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); 
+            border-radius: 4px; padding: 6px; cursor: pointer; transition: 0.2s; 
+            display: none; align-items: center; justify-content: center;
+        }
+        .dialog-copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+        .dialog-copy-btn:active { transform: scale(0.9); }
+
+        .dialog-progress {
+            width: 100%; height: 6px; background: rgba(255,255,255,0.1); 
+            border-radius: 6px; overflow: hidden; display: none; margin-top: 10px; margin-bottom: 20px;
+        }
+        .dialog-progress-fill { width: 0%; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+        .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .dialog-btn {
+            padding: 10px 20px; border-radius: var(--radius-sm); border: none;
+            font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .dialog-btn.cancel { background: transparent; color: var(--text-secondary); }
+        .dialog-btn.cancel:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+        .dialog-btn.confirm { background: var(--accent); color: #fff; }
+        .dialog-btn.confirm:hover { transform: scale(1.05); }
+
+        /* --- Custom Toast --- */
+        .toast { position: fixed; top: 30px; left: 50%; transform: translate(-50%, -20px); background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 25px rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 600; z-index: 5000; opacity: 0; visibility: hidden; transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; align-items: center; gap: 8px; }
+        .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+        .toast-icon { color: var(--accent); display: flex; align-items: center; }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-height) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg-surface); border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-around; align-items: center; z-index: 800; }
+        @media (min-width: 601px) { .bottom-nav { max-width: 800px; left: 50%; transform: translateX(-50%); } }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 10px; cursor: pointer; width: 20%; padding-top: 5px; }
+        .nav-item.active { color: var(--text-primary); }
+        .nav-item.active svg { stroke: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Garo<span>Tune</span></div>
+            <div class="header-actions">
+                <!-- App Install Button -->
+                <button id="install-btn" class="install-btn">Install</button>
+                
+                <div class="search-wrapper" id="search-wrapper">
+                    <input type="text" id="search-input" placeholder="Search songs..." autocomplete="off">
+                    <button class="icon-btn" id="search-btn"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+                </div>
+                <button class="icon-btn" onclick="openSettings()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+            </div>
+        </div>
+        <div class="tabs-container" id="tabs-container">
+            <button class="tab-btn active" id="tab-All" onclick="loadCategory('All', 'Garo A·chik song')">All</button>
+            <button class="tab-btn" id="tab-Gospel" onclick="loadCategory('Gospel', 'Garo A·chik Gospel song')">Gospel</button>
+            <button class="tab-btn" id="tab-Love" onclick="loadCategory('Love', 'Garo A·chik Love song')">Love</button>
+            <button class="tab-btn" id="tab-Christmas" onclick="loadCategory('Christmas', 'Garo A·chik Christmas song')">Christmas</button>
+            <button class="tab-btn" id="tab-Rap" onclick="loadCategory('Rap', 'Garo A·chik Rap song')">Rap</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="loader" id="loader">Fetching Tracks...</div>
+        <div class="song-list" id="song-list-container"></div>
+        <div class="artist-list" id="artist-list"></div>
+    </main>
+
+    <!-- Mini Player -->
+    <div class="mini-player-wrapper" id="mini-player-wrapper">
+        <div class="mini-player" id="mini-player-inner">
+            <img src="" class="mp-img" id="mp-img">
+            <div class="mp-info">
+                <div class="mp-title" id="mp-title">Song Title</div>
+                <div class="mp-artist" id="mp-artist">Artist Name</div>
+            </div>
+            <div class="mp-controls" onclick="event.stopPropagation()">
+                <button class="icon-btn" onclick="togglePlay()"><svg id="mp-play-icon" width="24" height="24" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" class="icon-fill"/></svg></button>
+                <button class="icon-btn" onclick="nextSong()"><svg width="24" height="24" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" class="icon-fill"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full Player -->
+    <div class="full-player" id="full-player">
+        <div class="fp-inner">
+            <div class="fp-header">
+                <button class="icon-btn" onclick="closePlayer()"><svg width="28" height="28" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <span>Now Playing</span>
+                <button class="icon-btn" onclick="openSettings()"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" class="icon-fill"/><circle cx="12" cy="12" r="1.5" class="icon-fill"/><circle cx="12" cy="19" r="1.5" class="icon-fill"/></svg></button>
+            </div>
+            <div class="fp-art-container">
+                <div id="youtube-player-container"><div id="youtube-player"></div></div>
+                <div class="cd-wrapper" id="cd-wrapper">
+                    <div class="cd-disc"><img src="" id="cd-img"><div class="cd-hole"></div></div>
+                </div>
+            </div>
+            <div class="fp-info">
+                <div class="fp-title" id="fp-title">Song Title</div>
+                <div class="fp-artist" id="fp-artist">Artist Name</div>
+            </div>
+            <div class="fp-progress-container">
+                <div class="progress-bar" id="progress-bar" onclick="seek(event)">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="fp-time"><span id="fp-time-current">0:00</span><span id="fp-time-total">0:00</span></div>
+            </div>
+            <div class="fp-controls">
+                <button class="fp-btn" id="btn-shuffle" onclick="toggleShuffle()">
+                    <svg width="22" height="22" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                </button>
+                <button class="fp-btn" onclick="prevSong()"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20" class="icon-fill"/><line x1="5" y1="19" x2="5" y2="5"/></svg></button>
+                <button class="fp-btn main-play" onclick="togglePlay()"><svg id="fp-play-icon" width="30" height="30" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" class="icon-fill"/></svg></button>
+                <button class="fp-btn" onclick="nextSong()"><svg width="32" height="32" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" class="icon-fill"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
+                <button class="fp-btn" id="btn-repeat" onclick="toggleRepeat()">
+                    <svg id="icon-repeat" width="22" height="22" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div class="settings-screen" id="settings-screen">
+        <div class="settings-header">
+            <button class="icon-btn" onclick="closeSettings()"><svg width="28" height="28" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+            <h2>Settings</h2>
+        </div>
+        <div class="settings-content">
+            
+            <div class="setting-group">
+                <label for="theme-select">App Theme</label>
+                <select id="theme-select" onchange="changeTheme(this.value)">
+                    <option value="default">Netflix Red (Default)</option>
+                    <option value="spotify">Spotify Green</option>
+                    <option value="green">Neon Green</option>
+                    <option value="blue">Deep Blue</option>
+                </select>
+            </div>
+            
+            <div class="setting-group toggle-group">
+                <label for="skip-error-toggle" class="toggle-label">Skip Blocked/Error Videos</label>
+                <label class="switch">
+                    <input type="checkbox" id="skip-error-toggle" onchange="toggleSkipError(this.checked)">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="setting-group">
+                <label for="quality-select">Audio Stream Quality</label>
+                <select id="quality-select" onchange="changeQuality(this.value)">
+                    <option value="default">Auto (Recommended)</option>
+                    <option value="small">Data Saver (Low)</option>
+                    <option value="medium">Standard</option>
+                </select>
+            </div>
+            
+            <!-- Backup & Restore Feature -->
+            <div class="setting-group">
+                <label>Data Management (Backup saved songs)</label>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button class="settings-action-btn" onclick="generateBackupCode()">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Backup Code
+                    </button>
+                    <button class="settings-action-btn" onclick="restoreBackupCode()">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Restore Code
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <button class="settings-action-btn" onclick="shareApp()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    Share App
+                </button>
+            </div>
+
+            <!-- Info Links (About, Privacy, Terms) -->
+            <div class="setting-group" style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="settings-action-btn" onclick="showAbout()">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    About GaroTune
+                </button>
+                <button class="settings-action-btn" onclick="showPrivacy()">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Privacy Policy
+                </button>
+                <button class="settings-action-btn" onclick="showTerms()">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    Terms of Service
+                </button>
+            </div>
+
+            <!-- Developer Signature -->
+            <div class="dev-signature">
+                <span>Developed By</span>
+                <strong>MR BUSH X</strong>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Affiliate Product Overlay -->
+    <div id="affiliate-overlay" class="affiliate-overlay">
+        <button class="close-affiliate" onclick="closeAffiliate(event)">
+            <svg viewBox="0 0 24 24" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2"/><line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <img id="affiliate-img" class="affiliate-img" src="" alt="Product">
+        <div class="affiliate-info">
+            <span class="affiliate-badge">Sponsored</span>
+            <span id="affiliate-title" class="affiliate-title">Product Name</span>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Modal with Progress & Copy -->
+    <div id="custom-dialog" class="dialog-overlay">
+        <div class="dialog-card">
+            <h3 id="dialog-title">Title</h3>
+            <p id="dialog-msg">Message</p>
+            
+            <div id="dialog-input-wrapper" class="dialog-input-wrapper">
+                <textarea id="dialog-input" class="dialog-input"></textarea>
+                <button id="dialog-copy-btn" class="dialog-copy-btn" title="Copy to clipboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+            </div>
+            
+            <div id="dialog-progress" class="dialog-progress">
+                <div id="dialog-progress-fill" class="dialog-progress-fill"></div>
+            </div>
+            
+            <div id="dialog-actions" class="dialog-actions">
+                <button id="dialog-btn-cancel" class="dialog-btn cancel">Cancel</button>
+                <button id="dialog-btn-confirm" class="dialog-btn confirm">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast -->
+    <div id="toast" class="toast">
+        <span class="toast-icon" id="toast-icon"></span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="loadCategory('All', 'Garo A·chik song')"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+        <div class="nav-item" id="nav-gospel" onclick="loadCategory('Gospel', 'Garo A·chik Gospel song')"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Gospel</span></div>
+        <div class="nav-item" id="nav-love" onclick="loadCategory('Love', 'Garo A·chik Love song')"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Love</span></div>
+        <div class="nav-item" id="nav-artists" onclick="loadArtistsView()"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Artists</span></div>
+        <div class="nav-item" id="nav-search" onclick="openSearch()"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span></div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        // Updated Import to include doc, setDoc, getDoc for Code Backup System
+        import { getFirestore, collection, getDocs, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // === PWA Service Worker Registration ===
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('https://raw.githubusercontent.com/mrbtool/Garo-Tune/refs/heads/main/sw.js')
+                .then(reg => console.log('PWA Service Worker Registered', reg))
+                .catch(err => console.error('PWA Service Worker Registration Failed', err));
+            });
+        }
+
+        // === PWA Install App Logic ===
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+
+        // Check if app is already running in standalone mode (already installed)
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || document.referrer.includes('android-app://');
+        
+        if (!isStandalone) {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // Prevent the mini-infobar from appearing on mobile
+                e.preventDefault();
+                // Stash the event so it can be triggered later.
+                deferredPrompt = e;
+                // Update UI to notify the user they can install the PWA
+                installBtn.style.display = 'block';
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                // Show the install prompt
+                deferredPrompt.prompt();
+                // Wait for the user to respond to the prompt
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                    installBtn.style.display = 'none';
+                }
+                // We've used the prompt, and can't use it again, throw it away
+                deferredPrompt = null;
+            });
+
+            window.addEventListener('appinstalled', () => {
+                // Hide the app-provided install promotion
+                installBtn.style.display = 'none';
+                // Clear the deferredPrompt so it can be garbage collected
+                deferredPrompt = null;
+                console.log('PWA was installed');
+            });
+        }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA-Fqk490YVZ6oKeu79_GtwDMOU3Cy6pfY",
+            authDomain: "currency-519df.firebaseapp.com",
+            projectId: "currency-519df",
+            storageBucket: "currency-519df.firebasestorage.app",
+            appId: "1:790199432861:web:118c18e1c866a687f64674"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const API_KEY = 'AIzaSyD0DWpIdaxw6B21iT-2tFaIlQOMG1sixTc';
+
+        if (window.history.replaceState) {
+            window.history.replaceState({ modal: null }, '', window.location.pathname);
+        }
+
+        window.currentPlaylist =[];
+        window.currentIndex = -1;
+        window.isPlaying = false;
+        window.ytPlayer = null;
+        window.isShuffle = false;
+        window.isRepeatOne = false;
+        window.loadedPlaylistStr = ""; 
+        window.affiliateClosed = false; // Prevent showing again if dismissed
+        let progressInterval = null;
+        let toastTimeout = null;
+        const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000;
+
+        const iconPlay = `<polygon points="5 3 19 12 5 21 5 3" class="icon-fill"/>`;
+        const iconPause = `<rect x="6" y="4" width="4" height="16" class="icon-fill"/><rect x="14" y="4" width="4" height="16" class="icon-fill"/>`;
+        const iconRepeatAll = `<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>`;
+        const iconRepeatOne = `<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/><text x="12" y="15" font-size="7" font-weight="bold" font-family="sans-serif" text-anchor="middle" fill="currentColor">1</text>`;
+
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('play', () => window.togglePlay());
+            navigator.mediaSession.setActionHandler('pause', () => window.togglePlay());
+            navigator.mediaSession.setActionHandler('previoustrack', () => window.prevSong());
+            navigator.mediaSession.setActionHandler('nexttrack', () => window.nextSong());
+        }
+
+        function setCache(key, data) { localStorage.setItem('cache_' + key, JSON.stringify({ timestamp: Date.now(), data: data })); }
+        function getCache(key) {
+            const cached = localStorage.getItem('cache_' + key);
+            if (!cached) return null;
+            const obj = JSON.parse(cached);
+            return { data: obj.data, expired: (Date.now() - obj.timestamp) > CACHE_DURATION };
+        }
+
+        // --- Multi-purpose Dialog Engine (Updated for Async Callbacks) ---
+        window.showCustomDialog = (title, message, type, callback, defaultInput = "", confirmText = "OK") => {
+            const overlay = document.getElementById('custom-dialog');
+            document.getElementById('dialog-title').innerText = title;
+            document.getElementById('dialog-msg').innerHTML = message; 
+            
+            const inputWrapper = document.getElementById('dialog-input-wrapper');
+            const input = document.getElementById('dialog-input');
+            const copyBtn = document.getElementById('dialog-copy-btn');
+            const progress = document.getElementById('dialog-progress');
+            const actions = document.getElementById('dialog-actions');
+            
+            progress.style.display = 'none';
+            document.getElementById('dialog-progress-fill').style.width = '0%';
+            actions.style.display = 'flex';
+            
+            input.value = defaultInput;
+            input.readOnly = false;
+            
+            if (type === 'prompt' || type === 'copy') {
+                inputWrapper.style.display = 'block';
+                if (type === 'copy') {
+                    input.readOnly = true;
+                    copyBtn.style.display = 'flex';
+                } else {
+                    copyBtn.style.display = 'none';
+                }
+            } else {
+                inputWrapper.style.display = 'none';
+            }
+
+            const confirmBtn = document.getElementById('dialog-btn-confirm');
+            const cancelBtn = document.getElementById('dialog-btn-cancel');
+            confirmBtn.innerText = confirmText;
+
+            // hide cancel button for standard info modals
+            cancelBtn.style.display = (type === 'info') ? 'none' : 'block';
+
+            confirmBtn.onclick = async () => {
+                const val = (type === 'prompt' || type === 'copy') ? input.value : true;
+                if (callback) {
+                    const result = await callback(val);
+                    if (result !== false) overlay.classList.remove('show');
+                } else {
+                    overlay.classList.remove('show');
+                }
+            };
+            cancelBtn.onclick = () => {
+                overlay.classList.remove('show');
+                if (callback && (type === 'prompt' || type === 'copy')) callback(null);
+            };
+
+            copyBtn.onclick = () => {
+                input.select();
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(input.value);
+                } else {
+                    document.execCommand('copy');
+                }
+                window.showToast("Copied to clipboard!", `<svg width="18" height="18" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`);
+            };
+
+            overlay.classList.add('show');
+        };
+
+        window.showToast = function(msg, iconSvg = '') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').innerHTML = iconSvg;
+            t.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // --- CONTINUOUS AFFILIATE OVERLAY ENGINE ---
+        window.affiliatesList =[];
+        window.affiliateShowTimer = null;
+        window.affiliateHideTimer = null;
+
+        async function fetchAffiliateProduct() {
+            try {
+                // Fetch from the 'admin_products' collection
+                const qSnap = await getDocs(collection(db, "admin_products"));
+                let products =[];
+                qSnap.forEach(doc => {
+                    const d = doc.data();
+                    if (d.active !== false) products.push(d); // Default to true if active flag missing
+                });
+                
+                if (products.length > 0) {
+                    window.affiliatesList = products;
+                    scheduleNextAffiliate(4000, 8000); // First show between 8-15 seconds
+                }
+            } catch(e) {
+                console.log("No affiliate products loaded.", e);
+            }
+        }
+
+        function scheduleNextAffiliate(minMs = 25000, maxMs = 60000) {
+            if (window.affiliateShowTimer) clearTimeout(window.affiliateShowTimer);
+            
+            // Generate a random delay between minMs and maxMs
+            const delay = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+            
+            window.affiliateShowTimer = setTimeout(() => {
+                showRandomAffiliate();
+            }, delay);
+        }
+
+        function showRandomAffiliate() {
+            if (window.affiliatesList.length === 0) return;
+            
+            // Pick a random product from the list
+            const prod = window.affiliatesList[Math.floor(Math.random() * window.affiliatesList.length)];
+            
+            const overlay = document.getElementById('affiliate-overlay');
+            document.getElementById('affiliate-img').src = prod.img || prod.imageUrl || prod.image;
+            document.getElementById('affiliate-title').innerText = prod.title || prod.name;
+            
+            overlay.onclick = () => {
+                const link = prod.link || prod.url;
+                if(link) window.open(link, '_blank');
+                hideAffiliateAndScheduleNext();
+            };
+            
+            // Show the overlay
+            overlay.classList.add('show');
+            
+            // Auto hide after 15 seconds if not clicked/closed
+            if (window.affiliateHideTimer) clearTimeout(window.affiliateHideTimer);
+            window.affiliateHideTimer = setTimeout(() => {
+                hideAffiliateAndScheduleNext();
+            }, 15000);
+        }
+
+        window.closeAffiliate = (e) => {
+            if (e) e.stopPropagation();
+            hideAffiliateAndScheduleNext();
+        };
+
+        function hideAffiliateAndScheduleNext() {
+            document.getElementById('affiliate-overlay').classList.remove('show');
+            if (window.affiliateHideTimer) clearTimeout(window.affiliateHideTimer);
+            // Re-schedule the next random popup after a wait period
+            scheduleNextAffiliate(25000, 60000); 
+        }
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('app_theme') || 'default';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('theme-select').value = savedTheme;
+            
+            window.skipErrorVideos = localStorage.getItem('skip_error') === 'true';
+            document.getElementById('skip-error-toggle').checked = window.skipErrorVideos;
+            document.getElementById('quality-select').value = localStorage.getItem('stream_quality') || 'default';
+
+            window.loadCategory('All', 'Garo A·chik song');
+            fetchAffiliateProduct(); // Start the affiliate cycle
+        };
+
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+
+        window.onYouTubeIframeAPIReady = () => {
+            window.ytPlayer = new YT.Player('youtube-player', {
+                height: '100%', width: '100%', videoId: '',
+                playerVars: { 'autoplay': 1, 'controls': 0, 'playsinline': 1 },
+                events: { 
+                    'onStateChange': (e) => {
+                        if (e.data === 1) { 
+                            const ytIndex = window.ytPlayer.getPlaylistIndex();
+                            if (ytIndex !== -1 && ytIndex !== window.currentIndex) {
+                                window.currentIndex = ytIndex;
+                                updateUIMetadata(ytIndex);
+                            }
+                            window.isPlaying = true; 
+                            updateUI(); 
+                            startProgress(); 
+                            
+                            const sq = localStorage.getItem('stream_quality');
+                            if(sq && sq !== 'default' && e.target.setPlaybackQuality) e.target.setPlaybackQuality(sq);
+                        }
+                        else if (e.data === 2) { 
+                            window.isPlaying = false; 
+                            updateUI(); 
+                            stopProgress(); 
+                        }
+                        else if (e.data === 0) { 
+                            if (window.isRepeatOne) {
+                                window.ytPlayer.playVideoAt(window.currentIndex);
+                            }
+                        }
+                    },
+                    'onError': (e) => {
+                        if (window.skipErrorVideos) {
+                            window.showToast("Unavailable, skipping...", `<svg width="18" height="18" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`);
+                            setTimeout(() => window.ytPlayer.nextVideo(), 1500);
+                        } else {
+                            window.showToast("Error playing track.");
+                        }
+                    }
+                }
+            });
+        };
+
+        async function fetchVideos(category, query) {
+            const listContainer = document.getElementById('song-list-container');
+            const artistList = document.getElementById('artist-list');
+            const loader = document.getElementById('loader');
+
+            artistList.style.display = 'none'; listContainer.style.display = 'flex';
+            listContainer.innerHTML = ''; loader.style.display = 'block';
+
+            const cache = getCache(category);
+            if (cache && !cache.expired) {
+                window.currentPlaylist = cache.data; renderVideos();
+                loader.style.display = 'none'; return;
+            }
+
+            let songs =[]; let seenIds = new Set();
+            try {
+                const qSnap = await getDocs(collection(db, "admin_videos"));
+                qSnap.forEach(doc => {
+                    const d = doc.data();
+                    if (category === 'All' || d.category === category) {
+                        songs.push({ id: d.videoId, title: d.title, artist: d.channelTitle, thumbnail: d.thumbnail, isAdmin: true });
+                        seenIds.add(d.videoId);
+                    }
+                });
+
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent(query)}&type=video&videoCategoryId=10&key=${API_KEY}`);
+                const ytData = await res.json();
+                
+                if (ytData.items) {
+                    ytData.items.forEach(item => {
+                        const vidId = item.id.videoId;
+                        if (vidId && !seenIds.has(vidId)) {
+                            songs.push({ id: vidId, title: item.snippet.title, artist: item.snippet.channelTitle, thumbnail: item.snippet.thumbnails.high ? item.snippet.thumbnails.high.url : item.snippet.thumbnails.default.url, isAdmin: false });
+                        }
+                    });
+                }
+                if (songs.length > 0) setCache(category, songs);
+            } catch (err) {
+                if (cache) { songs = cache.data; window.showToast("Offline: Loaded saved tracks"); }
+            }
+
+            window.currentPlaylist = songs;
+            renderVideos();
+            loader.style.display = 'none';
+        }
+
+        window.loadCategory = (cat, query) => {
+            document.querySelectorAll('.tab-btn, .nav-item').forEach(e => e.classList.remove('active'));
+            const tab = document.getElementById('tab-' + cat); if (tab) tab.classList.add('active');
+            if (cat === 'All') document.getElementById('nav-home').classList.add('active');
+            else if (cat === 'Gospel') document.getElementById('nav-gospel').classList.add('active');
+            else if (cat === 'Love') document.getElementById('nav-love').classList.add('active');
+            fetchVideos(cat, query);
+        };
+
+        window.loadArtistsView = async () => {
+            document.querySelectorAll('.tab-btn, .nav-item').forEach(e => e.classList.remove('active'));
+            document.getElementById('nav-artists').classList.add('active');
+            
+            const el = document.getElementById('artist-list'); 
+            const list = document.getElementById('song-list-container');
+            list.style.display = 'none'; 
+            el.style.display = 'grid'; 
+            el.innerHTML = '';
+            document.getElementById('loader').style.display = 'block';
+
+            const CACHE_KEY = 'Artists_Merged_Data_v1';
+            const cache = getCache(CACHE_KEY);
+
+            if (cache && !cache.expired) {
+                renderArtistsList(cache.data, el);
+                return;
+            }
+
+            let dbArtists =[];
+            let ytArtists =[];
+            
+            try {
+                const qSnap = await getDocs(collection(db, "admin_artists"));
+                qSnap.forEach(doc => { 
+                    const d = doc.data(); 
+                    dbArtists.push({ name: d.name, query: d.query, img: d.img, category: d.category || "Most Popular Singers" }); 
+                });
+            } catch(e) { console.warn("Firebase Artists fetch failed", e); }
+
+            try {
+                const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=20&q=${encodeURIComponent("Garo song official")}&type=channel&key=${API_KEY}`);
+                const ytData = await res.json();
+                if (ytData.items) {
+                    ytData.items.forEach((item, index) => {
+                        ytArtists.push({
+                            name: item.snippet.channelTitle,
+                            query: item.snippet.channelTitle + " Garo song",
+                            img: item.snippet.thumbnails.high ? item.snippet.thumbnails.high.url : item.snippet.thumbnails.default.url,
+                            category: index < 5 ? "Most Popular Singers" : "Other Artists"
+                        });
+                    });
+                }
+            } catch(e) { console.warn("YT API fetch failed", e); }
+
+            const defaultArtists =[
+                { name: "Saldorik S Dio", query: "Saldorik S Dio Garo song", img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Riprap", query: "Riprap Garo song", img: "https://images.unsplash.com/photo-1493225457224-fa9861614cc3?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Rc Rabie", query: "Rc Rabie Garo song", img: "https://images.unsplash.com/photo-1520627622874-9cb773b4550e?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Enos Sangma", query: "Enos Sangma Garo song", img: "https://images.unsplash.com/photo-1516280440503-a2914cb953c2?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Ahowee", query: "Ahowee Garo song", img: "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Riya Sangma", query: "Riya Sangma Garo song", img: "https://images.unsplash.com/photo-1501281668745-f7f5792203bba?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Haystack Ladies", query: "Haystack Ladies Garo song", img: "https://images.unsplash.com/photo-1511735111819-9a3f7709049c?w=200&h=200&fit=crop", category: "Most Popular Singers" },
+                { name: "Crystal Bolwarie", query: "Crystal Bolwarie Garo song", img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=200&h=200&fit=crop", category: "Most Popular Singers" }
+            ];
+
+            const mergedMap = new Map();
+            
+            defaultArtists.forEach(a => mergedMap.set(a.name.toLowerCase(), a));
+            
+            ytArtists.forEach(a => {
+                const key = a.name.toLowerCase();
+                if(mergedMap.has(key)) {
+                    let existing = mergedMap.get(key);
+                    existing.img = a.img;
+                } else {
+                    mergedMap.set(key, a);
+                }
+            });
+            
+            dbArtists.forEach(a => {
+                const key = a.name.toLowerCase();
+                if(mergedMap.has(key)) {
+                    let existing = mergedMap.get(key);
+                    existing.img = a.img || existing.img;
+                    existing.query = a.query || existing.query;
+                    if(a.category) existing.category = a.category; 
+                } else {
+                    mergedMap.set(key, { ...a, category: a.category || "Other Artists" });
+                }
+            });
+
+            const finalArtists = Array.from(mergedMap.values());
+            
+            setCache(CACHE_KEY, finalArtists);
+            renderArtistsList(finalArtists, el);
+        };
+
+        function renderArtistsList(finalArtists, el) {
+            document.getElementById('loader').style.display = 'none';
+            
+            const groups = {
+                "Most Popular Singers": finalArtists.filter(a => a.category === "Most Popular Singers" || a.category === "Most Popular"),
+                "Other Artists": finalArtists.filter(a => a.category !== "Most Popular Singers" && a.category !== "Most Popular")
+            };
+
+            for (const groupName of["Most Popular Singers", "Other Artists"]) {
+                const artistsInGroup = groups[groupName];
+                if (!artistsInGroup || artistsInGroup.length === 0) continue;
+
+                const title = document.createElement('div');
+                title.className = 'artist-section-title';
+                title.innerText = groupName;
+                el.appendChild(title);
+
+                artistsInGroup.forEach(a => {
+                    const div = document.createElement('div'); div.className = 'artist-card';
+                    div.onclick = () => fetchVideos('Artist_'+a.name, a.query);
+                    div.innerHTML = `<img class="artist-img" src="${a.img}"><div class="artist-name">${a.name}</div>`;
+                    el.appendChild(div);
+                });
+            }
+        }
+
+        function renderVideos() {
+            const list = document.getElementById('song-list-container'); list.innerHTML = '';
+            window.currentPlaylist.forEach((s, i) => {
+                const row = document.createElement('div'); row.className = 'song-item';
+                if(window.currentIndex === i) row.classList.add('playing');
+                row.onclick = () => window.playSong(i);
+                row.innerHTML = `<img class="song-img" src="${s.thumbnail}">
+                    <div class="song-info">
+                        <div class="song-title">${s.title}</div>
+                        <div class="song-artist">${s.artist} ${s.isAdmin ? '<span class="badge">HQ</span>' : ''}</div>
+                    </div>`;
+                list.appendChild(row);
+            });
+        }
+
+        function updateUIMetadata(index) {
+            if (index < 0 || index >= window.currentPlaylist.length) return;
+            const s = window.currentPlaylist[index];
+            
+            document.getElementById('mp-img').src = s.thumbnail;
+            document.getElementById('mp-title').innerText = s.title;
+            document.getElementById('mp-artist').innerText = s.artist;
+            document.getElementById('cd-img').src = s.thumbnail;
+            document.getElementById('fp-title').innerText = s.title;
+            document.getElementById('fp-artist').innerText = s.artist;
+            
+            // Show Mini Player 
+            document.getElementById('mini-player-wrapper').classList.add('visible');
+            
+            renderVideos(); 
+            
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: s.title,
+                    artist: s.artist,
+                    album: 'GaroTune',
+                    artwork:[ { src: s.thumbnail, sizes: '512x512', type: 'image/jpeg' } ]
+                });
+            }
+        }
+
+        window.playSong = (i) => {
+            if (!window.ytPlayer || !window.ytPlayer.loadPlaylist) {
+                setTimeout(() => window.playSong(i), 100);
+                return;
+            }
+
+            const ids = window.currentPlaylist.map(s => s.id);
+            const str = ids.join(',');
+            
+            if (window.loadedPlaylistStr !== str) {
+                window.ytPlayer.loadPlaylist(ids, i);
+                window.loadedPlaylistStr = str;
+                setTimeout(() => { if (window.ytPlayer.setLoop) window.ytPlayer.setLoop(true); }, 1500); 
+            } else {
+                window.ytPlayer.playVideoAt(i);
+            }
+            
+            window.currentIndex = i;
+            updateUIMetadata(i);
+        };
+
+        window.togglePlay = () => { if (window.isPlaying) window.ytPlayer.pauseVideo(); else window.ytPlayer.playVideo(); };
+
+        function updateUI() {
+            const icon = window.isPlaying ? iconPause : iconPlay;
+            document.getElementById('mp-play-icon').innerHTML = icon;
+            document.getElementById('fp-play-icon').innerHTML = icon;
+            document.getElementById('cd-wrapper').style.animationPlayState = window.isPlaying ? 'running' : 'paused';
+        }
+
+        window.nextSong = () => { if (window.ytPlayer) window.ytPlayer.nextVideo(); };
+        window.prevSong = () => { if (window.ytPlayer) window.ytPlayer.previousVideo(); };
+
+        function startProgress() {
+            if(progressInterval) clearInterval(progressInterval);
+            progressInterval = setInterval(() => {
+                if (window.ytPlayer && window.ytPlayer.getCurrentTime) {
+                    const cur = window.ytPlayer.getCurrentTime(); const dur = window.ytPlayer.getDuration();
+                    if (dur > 0) {
+                        document.getElementById('progress-fill').style.width = (cur/dur*100) + '%';
+                        document.getElementById('fp-time-current').innerText = formatTime(cur);
+                        document.getElementById('fp-time-total').innerText = formatTime(dur);
+                        
+                        if ('mediaSession' in navigator) {
+                            try {
+                                navigator.mediaSession.setPositionState({
+                                    duration: dur,
+                                    playbackRate: window.ytPlayer.getPlaybackRate() || 1,
+                                    position: cur
+                                });
+                            } catch(e) {}
+                        }
+                    }
+                }
+            }, 1000);
+        }
+        function stopProgress() { clearInterval(progressInterval); }
+        
+        window.seek = (e) => {
+            if (!window.ytPlayer || !window.ytPlayer.getDuration) return;
+            const bar = document.getElementById('progress-bar');
+            const rect = bar.getBoundingClientRect();
+            const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+            const percentage = clickX / rect.width;
+            const duration = window.ytPlayer.getDuration();
+            window.ytPlayer.seekTo(duration * percentage, true);
+        };
+
+        function formatTime(s) {
+            if (!s || isNaN(s)) return "0:00";
+            const m = Math.floor(s/60); const sec = Math.floor(s%60);
+            return m + ":" + (sec < 10 ? '0' : '') + sec;
+        }
+
+        window.toggleShuffle = () => {
+            window.isShuffle = !window.isShuffle;
+            const btn = document.getElementById('btn-shuffle');
+            if (window.ytPlayer && window.ytPlayer.setShuffle) window.ytPlayer.setShuffle(window.isShuffle);
+            
+            if (window.isShuffle) {
+                btn.classList.add('active');
+                window.showToast("Shuffle: ON", `<svg width="18" height="18" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`);
+            } else {
+                btn.classList.remove('active');
+                window.showToast("Shuffle: OFF", `<svg width="18" height="18" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`);
+            }
+        };
+
+        window.toggleRepeat = () => {
+            window.isRepeatOne = !window.isRepeatOne;
+            const btn = document.getElementById('btn-repeat');
+            const icon = document.getElementById('icon-repeat');
+            
+            if (window.isRepeatOne) {
+                btn.classList.add('active');
+                icon.innerHTML = iconRepeatOne;
+                window.showToast("Repeat: Current Song", `<svg width="18" height="18" viewBox="0 0 24 24">${iconRepeatOne}</svg>`);
+            } else {
+                btn.classList.remove('active');
+                icon.innerHTML = iconRepeatAll;
+                window.showToast("Repeat: All Songs", `<svg width="18" height="18" viewBox="0 0 24 24">${iconRepeatAll}</svg>`);
+            }
+        };
+
+        // --- Info Link Functions (About, Privacy, Terms) ---
+        window.showAbout = () => {
+            showCustomDialog(
+                "About GaroTune",
+                "GaroTune is a dedicated platform for streaming Garo A·chik songs. Built with ❤️ by <strong>MR BUSH X</strong>, it aims to connect you with the best of Garo music seamlessly and securely from across the web.",
+                "info",
+                null,
+                "",
+                "Close"
+            );
+        };
+
+        window.showPrivacy = () => {
+            showCustomDialog(
+                "Privacy Policy",
+                "Your privacy is critically important to us.<br><br>• <strong>Data Collection:</strong> GaroTune does not collect or store any personal user data on our servers.<br>• <strong>Local Storage:</strong> Preferences and playback history are stored strictly on your local device cache.<br>• <strong>Third-party APIs:</strong> We use external services like YouTube API to aggregate media, which may log anonymous streaming statistics as per their own policies.",
+                "info",
+                null,
+                "",
+                "Close"
+            );
+        };
+
+        window.showTerms = () => {
+            showCustomDialog(
+                "Terms of Service",
+                "By using GaroTune, you agree to the following terms:<br><br>1. This application aggregates publicly available media for entertainment and educational purposes.<br>2. We do not host or upload any copyrighted audio files on our servers.<br>3. All music streamed remains the property of their respective original creators and rights holders.",
+                "info",
+                null,
+                "",
+                "Close"
+            );
+        };
+
+        // --- Preferences & Backup Data Engine ---
+        window.changeTheme = (t) => { document.body.setAttribute('data-theme', t); localStorage.setItem('app_theme', t); };
+        window.toggleSkipError = (c) => { localStorage.setItem('skip_error', c); window.skipErrorVideos = c; };
+        window.changeQuality = (q) => { localStorage.setItem('stream_quality', q); if(window.ytPlayer && window.ytPlayer.setPlaybackQuality) window.ytPlayer.setPlaybackQuality(q); };
+
+        window.generateBackupCode = async () => {
+            let backupData = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                let key = localStorage.key(i);
+                if (key.startsWith('cache_') || key === 'app_theme' || key === 'skip_error' || key === 'stream_quality') {
+                    backupData[key] = localStorage.getItem(key);
+                }
+            }
+            
+            try {
+                // Generate a 6-digit random code
+                const code = Math.floor(100000 + Math.random() * 900000).toString();
+                
+                // Show generating state UI
+                document.getElementById('dialog-title').innerText = "Generating Backup...";
+                document.getElementById('dialog-msg').innerText = "Please wait while we secure your data to the cloud.";
+                document.getElementById('dialog-input-wrapper').style.display = 'none';
+                document.getElementById('dialog-actions').style.display = 'none';
+                document.getElementById('custom-dialog').classList.add('show');
+                
+                // Save Backup to Firestore "backups" collection
+                await setDoc(doc(db, "backups", code), backupData);
+                
+                // Switch interface to display code successfully 
+                document.getElementById('custom-dialog').classList.remove('show');
+                setTimeout(() => {
+                    showCustomDialog(
+                        "Backup Generated", 
+                        "Your saved songs and settings have been safely backed up to the cloud. Save the <strong>6-digit code</strong> inside the box below to restore it anytime.", 
+                        "copy", 
+                        () => {}, 
+                        code,
+                        "Done"
+                    );
+                }, 300);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('custom-dialog').classList.remove('show');
+                window.showToast("Error securing backup to server!", `<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`);
+            }
+        };
+
+        window.restoreBackupCode = () => {
+            showCustomDialog(
+                "Restore Data", 
+                "Enter your <strong>6-digit backup code</strong> below to retrieve your saved songs and settings from the cloud:", 
+                "prompt", 
+                async (code) => {
+                    if (!code) return true; // Empty string or cancelled
+                    
+                    document.getElementById('dialog-title').innerText = "Verifying Code...";
+                    document.getElementById('dialog-msg').innerText = "Please wait...";
+                    document.getElementById('dialog-input-wrapper').style.display = 'none';
+                    document.getElementById('dialog-actions').style.display = 'none';
+
+                    try {
+                        const docRef = doc(db, "backups", code.trim());
+                        const docSnap = await getDoc(docRef);
+                        
+                        if (!docSnap.exists()) {
+                            window.showToast("Invalid 6-Digit Code!", `<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`);
+                            document.getElementById('custom-dialog').classList.remove('show');
+                            return false; 
+                        }
+                        
+                        const data = docSnap.data();
+                        
+                        // Fake progress UI for UX experience
+                        document.getElementById('dialog-title').innerText = "Restoring Data...";
+                        document.getElementById('dialog-msg').innerText = "Please wait while we sync your saved settings.";
+                        
+                        const progress = document.getElementById('dialog-progress');
+                        const progressFill = document.getElementById('dialog-progress-fill');
+                        progress.style.display = 'block';
+                        progressFill.style.width = '0%';
+                        
+                        let pct = 0;
+                        const interval = setInterval(() => {
+                            pct += Math.random() * 20 + 10;
+                            if (pct >= 100) {
+                                pct = 100;
+                                progressFill.style.width = '100%';
+                                clearInterval(interval);
+                                
+                                setTimeout(() => {
+                                    for (let key in data) { localStorage.setItem(key, data[key]); }
+                                    if (data['app_theme']) { document.getElementById('theme-select').value = data['app_theme']; window.changeTheme(data['app_theme']); }
+                                    if (data['skip_error']) { const s = (data['skip_error'] === 'true' || data['skip_error'] === true); document.getElementById('skip-error-toggle').checked = s; window.toggleSkipError(s); }
+                                    if (data['stream_quality']) { document.getElementById('quality-select').value = data['stream_quality']; window.changeQuality(data['stream_quality']); }
+                                    
+                                    document.getElementById('custom-dialog').classList.remove('show');
+                                    window.showToast("Data Restored successfully!", `<svg width="18" height="18" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>`);
+                                    
+                                    const activeTab = document.querySelector('.tab-btn.active');
+                                    if (activeTab) activeTab.click(); else window.loadCategory('All', 'Garo A·chik song');
+                                }, 500);
+                            } else {
+                                progressFill.style.width = pct + '%';
+                            }
+                        }, 250);
+
+                        return false; 
+                        
+                    } catch (e) {
+                        console.error(e);
+                        window.showToast("Network Error!", `<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`);
+                        document.getElementById('custom-dialog').classList.remove('show');
+                        return false; 
+                    }
+                }, 
+                "", 
+                "Restore"
+            );
+        };
+
+        // --- Window / Screen Navigation ---
+        window.openPlayer = () => {
+            const fp = document.getElementById('full-player');
+            if (!fp.classList.contains('open')) {
+                fp.classList.add('open');
+                history.pushState({ modal: 'player' }, '', '#player');
+            }
+        };
+
+        window.closePlayer = () => {
+            const fp = document.getElementById('full-player');
+            if (fp.classList.contains('open')) {
+                if (history.state && history.state.modal === 'player') history.back();
+                else fp.classList.remove('open');
+            }
+        };
+
+        window.openSettings = () => {
+            const set = document.getElementById('settings-screen');
+            if (!set.classList.contains('open')) {
+                set.classList.add('open');
+                history.pushState({ modal: 'settings' }, '', '#settings');
+            }
+        };
+
+        window.closeSettings = () => {
+            const set = document.getElementById('settings-screen');
+            if (set.classList.contains('open')) {
+                if (history.state && history.state.modal === 'settings') history.back();
+                else set.classList.remove('open');
+            }
+        };
+
+        window.addEventListener('popstate', (e) => {
+            const state = e.state || {};
+            const fp = document.getElementById('full-player');
+            const set = document.getElementById('settings-screen');
+            
+            if (state.modal === 'settings') {
+                set.classList.add('open');
+                fp.classList.remove('open');
+            } else if (state.modal === 'player') {
+                set.classList.remove('open');
+                fp.classList.add('open');
+            } else {
+                set.classList.remove('open');
+                fp.classList.remove('open');
+            }
+        });
+
+        window.openSearch = () => {
+            document.getElementById('search-wrapper').classList.add('open');
+            document.getElementById('search-input').focus();
+        };
+
+        document.getElementById('search-input').onkeypress = (e) => {
+            if(e.key === 'Enter') {
+                fetchVideos('Search', e.target.value + " Garo song");
+                document.getElementById('search-input').blur();
+            }
+        };
+
+        window.shareApp = () => {
+            if (navigator.share) {
+                navigator.share({ title: 'GaroTune', text: 'Listen to the best Garo A·chik songs on GaroTune!', url: window.location.href })
+                .catch(err => console.log('Error sharing', err));
+            } else window.showToast("Sharing not supported.");
+        };
+
+        // --- Mini Player Swipe Left to Stop Logic ---
+        const miniPlayerInner = document.getElementById('mini-player-inner');
+        let mpStartX = 0;
+        let mpCurrentX = 0;
+        let mpIsDragging = false;
+
+        miniPlayerInner.addEventListener('touchstart', (e) => {
+            mpStartX = e.touches[0].clientX;
+            mpCurrentX = mpStartX; 
+            mpIsDragging = true;
+            miniPlayerInner.style.transition = 'none';
+        }, {passive: true});
+
+        miniPlayerInner.addEventListener('touchmove', (e) => {
+            if (!mpIsDragging) return;
+            mpCurrentX = e.touches[0].clientX;
+            let diffX = mpCurrentX - mpStartX;
+            if (diffX < 0) { // Only allow sliding left
+                miniPlayerInner.style.transform = `translateX(${diffX}px)`;
+                miniPlayerInner.style.opacity = 1 - (Math.abs(diffX) / window.innerWidth);
+            }
+        }, {passive: true});
+
+        miniPlayerInner.addEventListener('touchend', (e) => {
+            if (!mpIsDragging) return;
+            mpIsDragging = false;
+            miniPlayerInner.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+            let diffX = mpCurrentX - mpStartX;
+            
+            if (diffX < -70) { // Threshold reached, stop music
+                miniPlayerInner.style.transform = `translateX(-100%)`;
+                miniPlayerInner.style.opacity = '0';
+                
+                setTimeout(() => {
+                    window.stopMusic();
+                    miniPlayerInner.style.transform = '';
+                    miniPlayerInner.style.opacity = '';
+                    setTimeout(() => { miniPlayerInner.style.transition = ''; }, 50);
+                }, 300);
+            } else { // Snap back if threshold not met
+                miniPlayerInner.style.transform = 'translateX(0)';
+                miniPlayerInner.style.opacity = '1';
+                setTimeout(() => { miniPlayerInner.style.transition = ''; }, 300);
+            }
+        });
+
+        miniPlayerInner.addEventListener('click', (e) => {
+            if (Math.abs(mpCurrentX - mpStartX) < 10) {
+                openPlayer();
+            }
+        });
+
+        window.stopMusic = () => {
+            if (window.ytPlayer && window.ytPlayer.pauseVideo) {
+                window.ytPlayer.pauseVideo();
+            }
+            window.isPlaying = false;
+            updateUI();
+            stopProgress();
+            
+            // Hide Mini Player
+            document.getElementById('mini-player-wrapper').classList.remove('visible');
+            
+            window.showToast("Playback Stopped", `<svg width="18" height="18" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" class="icon-fill"/></svg>`);
+        };
+
+    </script>
+</body>
+</html>
